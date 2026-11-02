@@ -2,7 +2,7 @@
 
 # ZhuaTech Hotel TV Platform
 
-> A source-available enterprise project by [ZhuaTech](https://www.zhuatech.cn/) for connected devices, edge operations, and multi-screen experiences.
+> A source-available enterprise project by [ZhuaTech](https://www.zhuatech.cn/en.html) for connected devices, edge operations, and multi-screen experiences.
 
 ZhuaTech Hotel TV Platform provides a practical, self-hosted foundation for connected devices, edge operations, and multi-screen experiences. It is designed for device operators, field teams, service managers, and platform administrators, with clear business records, controlled workflows, operational visibility, and auditable actions.
 
@@ -76,8 +76,8 @@ For commercial licensing, private deployment, enterprise customization, software
 - Email: [han@zhuatech.cn](mailto:han@zhuatech.cn)
 - Email: [jack@zhuatech.cn](mailto:jack@zhuatech.cn)
 - [WhatsApp: +86 17521234993](https://wa.me/8617521234993)
-- Website: [https://www.zhuatech.cn/](https://www.zhuatech.cn/)
+- Website: [https://www.zhuatech.cn/en.html](https://www.zhuatech.cn/en.html)
 
 ## About ZhuaTech
 
-[ZhuaTech](https://www.zhuatech.cn/) is operated by Shanghai Rujing Zhihua Information Technology Co., Ltd. We support small and medium-sized enterprises with digital transformation, AI adoption, enterprise software implementation, custom development, software project outsourcing, FDE services, OPC integration, and long-term technical support.
+[ZhuaTech](https://www.zhuatech.cn/en.html) is operated by Shanghai Rujing Zhihua Information Technology Co., Ltd. We support small and medium-sized enterprises with digital transformation, AI adoption, enterprise software implementation, custom development, software project outsourcing, FDE services, OPC integration, and long-term technical support.
