@@ -33,19 +33,26 @@
         ></textarea>
         <div>
           <button class="primary" id="check">执行核对</button
-          ><button id="clear">清空</button
-          ><span role="alert" id="feedback"></span>
+          ><button id="clear">清空两期</button
+          ><button id="pin" disabled>设为基线</button>
+          <button id="drop-base" disabled>移除基线</button>
+          <span id="base-label" role="status">未设基线</span>
+        </div>
+        <div><span role="alert" id="feedback"></span>
         </div>
       </section>
       <section id="output" hidden>
         <div>
           <h2>交接明细</h2>
+          <input id="lookup" type="search" placeholder="搜索编号" aria-label="搜索编号" maxlength="100" autocomplete="off" />
+          <select id="change" aria-label="变化类型" hidden></select>
           <select id="scope" aria-label="筛选">
             <option value="all">全部记录</option>
             <option value="risk">仅需关注</option></select
           ><button id="export">导出当前 CSV</button>
         </div>
         <p id="summary" role="status"></p>
+        <p id="empty" hidden>没有匹配的记录，请调整筛选条件。</p>
         <article>
           <table>
             <thead>
@@ -54,6 +61,9 @@
                 <th>判断</th>
                 <th>依据</th>
                 <th>建议处理</th>
+                <th data-history hidden>变化</th>
+                <th data-history hidden>基线判断</th>
+                <th data-history hidden>修改字段</th>
               </tr>
             </thead>
             <tbody id="results"></tbody>

@@ -2,6 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  compareBatches,
+  selectRows,
   reconcile,
   example,
   fields,
@@ -40,4 +42,50 @@ test("领域边界及例外处理", () => {
     reconcile([{ ...example[1], 快照时间: "2026-01-01T09:20" }]).rows[0][1],
     "待响应",
   );
+});
+
+test("业务纠正后按原始字段重新计算，并区分已恢复与持续异常", () => {
+  const fixed = structuredClone(example);
+  Object.assign(fixed[1], { 首次响应时间: "2026-01-01T09:12" });
+  const old = structuredClone(example);
+  const result = compareBatches(example, fixed);
+  assert.deepEqual(example, old);
+  assert.equal(result.rows[1][4], "已恢复");
+  assert.equal(result.risk, 0);
+  assert.equal(result.rows[1][5], reconcile(old).rows[1][1]);
+  assert.notEqual(result.rows[1][6], "—");
+  assert.equal(compareBatches(fixed, old).rows[1][4], "转为异常");
+  assert.equal(compareBatches(old, old).rows[1][4], "持续异常");
+  assert.equal(selectRows(result.rows, "risk", "", "").length, 0);
+});
+test("未提交的异常不能按已解决处理", () => {
+  const diff = compareBatches(example, [example[0]]);
+  assert.equal(diff.missing, example.length - 1);
+  assert.equal(diff.counts.has("已恢复") && diff.counts.get("已恢复") > example.length - 2, false);
+  assert.equal(diff.rows.find(r => r[0] === example[1][fields[0]])[4], "本期缺失");
+  assert.equal(selectRows(diff.rows, "risk", "", "").length, diff.risk);
+  assert.equal(selectRows(diff.rows, "all", "", "本期缺失").length, diff.missing);
+});
+test("顺序和编号大小写变化不产生虚假缺失", () => {
+  const data = structuredClone(example).reverse();
+  for (const item of data) item[fields[0]] = item[fields[0]].toLowerCase();
+  const diff = compareBatches(example, data);
+  assert.equal(diff.missing, 0);
+  assert.equal(diff.rows.length, example.length);
+  assert.equal(selectRows(diff.rows,"all",example[1][fields[0]],"").length, 1);
+  assert.equal(selectRows(diff.rows,"all","__NONE__","").length, 0);
+});
+test("新增、缺失和仍异常可按变化类型和编号同时筛选", () => {
+  const diff = compareBatches([example[0]],example);
+  assert.equal(diff.rows[1][4],"新增异常");
+  assert.equal(selectRows(diff.rows,"risk",example[1][fields[0]],"新增异常").length, 1);
+  assert.equal(selectRows(diff.rows,"risk","","已恢复").length, 0);
+  assert.equal(diff.rows[1].length, 7);
+  assert.equal([...diff.counts.values()].reduce((a,b) => a+b,0),diff.rows.length);
+});
+test("基线和新批次分别验证，不接收重复编号或空批次", () => {
+  for (const invalid of [[],[example[0],example[0]],null]) {
+    assert.throws(()=>compareBatches(invalid,example));
+    assert.throws(()=>compareBatches(example,invalid));
+  }
 });

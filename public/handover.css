@@ -123,3 +123,15 @@ button:disabled {
     font-size: 12px;
   }
 }
+#lookup {
+  padding: 6px 10px;
+  border: 1px solid #bcc9da;
+  font: inherit;
+  width: 165px;
+}
+#base-label { color: #425975; }
+#output th { white-space: nowrap; }
+#output td { overflow-wrap: anywhere; min-width: 115px; }
+#output td:nth-child(3) { min-width: 220px; }
+#output [hidden] { display: none; }
+button:disabled { cursor: not-allowed; opacity: .52; }

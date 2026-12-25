@@ -134,26 +134,75 @@ export function csv(rows) {
     "\r\n"
   );
 }
+/** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+function requiresAction(status) {
+  return status !== normal;
+}
+
+/** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+export function compareBatches(earlier, current) {
+  const before = reconcile(earlier);
+  const after = reconcile(current);
+  const remaining = new Map(before.rows.map(row => [normalize(row[0]), row]));
+  const priorInputs = new Map(earlier.map(row => [normalize(row[fields[0]]), row]));
+  const rows = after.rows.map((row, index) => {
+    const id = normalize(row[0]);
+    const previous = remaining.get(id);
+    if (!previous) return [...row, requiresAction(row[1]) ? "新增异常" : "新增正常", "—", "新增记录"];
+    remaining.delete(id);
+    const changed = fields.slice(1).filter(key => priorInputs.get(id)[key] !== current[index][key]);
+    const risk = requiresAction(row[1]);
+    const wasRisk = requiresAction(previous[1]);
+    const group = !wasRisk && risk ? "转为异常" : wasRisk && !risk ? "已恢复"
+      : risk ? "持续异常" : changed.length ? "正常有调整" : "正常未调整";
+    return [...row, group, previous[1], changed.join("、") || "—"];
+  });
+  for (const [code, old] of remaining.values()) {
+    rows.push([code, "本期缺失", "仅在基线中出现", "核实本期范围，不能视为已恢复", "本期缺失", old, "—"]);
+  }
+  const counts = new Map();
+  for (const row of rows) counts.set(row[4], (counts.get(row[4]) || 0) + 1);
+  const summary = "基线 " + before.rows.length + " 条 · 本期 " + after.rows.length +
+    " 条 · 本期需关注 " + after.risk + " 条 · " +
+    Array.from(counts, ([name, count]) => name + " " + count).join(" · ");
+  return { rows, summary, risk: after.risk, missing: remaining.size, counts };
+}
+
+/** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+export function selectRows(rows, scope, query, group) {
+  const term = normalize(query);
+  return rows.filter(row =>
+    (!term || normalize(row[0]).includes(term)) &&
+    (scope !== "risk" || (requiresAction(row[1]) && row[4] !== "本期缺失")) &&
+    (!group || row[4] === group)
+  );
+}
+
 if (typeof document !== "undefined") {
   const $ = (name) => document.getElementById(name);
   const batch = $("batch"),
     feedback = $("feedback"),
     output = $("output"),
     scope = $("scope");
+  let baseline = null, checked = null;
   let state,
     selection,
     version = 0;
   function reset() {
     version++;
-    state = selection = null;
+    state = selection = checked = null;
+    $('pin').disabled = true;
+    $('export').disabled = true;
+    $('change').replaceChildren();
+    $('lookup').value = '';
+    $('summary').textContent = '';
     feedback.textContent = "";
     output.hidden = true;
     $("results").replaceChildren();
   }
   function show() {
-    selection = state.rows.filter(
-      (row) => scope.value === "all" || row[1] !== normal,
-    );
+    selection = selectRows(state.rows, scope.value, $("lookup").value, $("change").value);
+    $('empty').hidden = selection.length !== 0;
     $("results").replaceChildren(
       ...selection.map((row) => {
         const tr = document.createElement("tr");
@@ -170,11 +219,31 @@ if (typeof document !== "undefined") {
       state.summary + " · 当前显示 " + selection.length + " 条";
     output.hidden = false;
   }
+  function setBase(input) {
+    baseline = input;
+    $("drop-base").disabled = !input;
+    $("pin").disabled = !!input || !checked;
+    $("base-label").textContent = input
+      ? "已固定 " + input.length + " 条 · 修改或导入本期数据后执行核对"
+      : "未设基线";
+  }
+  $("pin").onclick = () => {
+    if (!checked || baseline) return;
+    setBase(checked);
+    feedback.textContent = "基线已固定。清空将同时删除两期数据。";
+  };
+  $("drop-base").onclick = () => {
+    setBase(null);
+    reset();
+    feedback.textContent = "已清除基线，请重新核对当前输入。";
+  };
+  $("lookup").oninput = $("change").onchange = () => { if (state) show(); };
   $("example").onclick = () => {
     reset();
     batch.value = JSON.stringify(example, null, 2);
   };
   $("clear").onclick = () => {
+    setBase(null);
     reset();
     batch.value = "";
     batch.focus();
@@ -190,6 +259,7 @@ if (typeof document !== "undefined") {
     if (!file) return;
     reset();
     const seq = version;
+    batch.value = "";
     try {
       if (file.size > 1048576) fail("文件大于 1 MiB");
       const value = new TextDecoder("utf-8", { fatal: true }).decode(
@@ -215,7 +285,17 @@ if (typeof document !== "undefined") {
       } catch {
         fail("无法解析 JSON，请检查引号和分隔符");
       }
-      state = reconcile(data);
+      state = baseline ? compareBatches(baseline, data) : reconcile(data);
+      checked = data;
+      $('pin').disabled = !!baseline;
+      $('change').hidden = !baseline;
+      $('lookup').value = '';
+      const filter = $('change');
+      filter.replaceChildren(new Option("全部变化", ""));
+      if (baseline) {
+        for (const [name,count] of state.counts) filter.add(new Option(name + " (" + count + ")", name));
+      }
+      for (const th of document.querySelectorAll('[data-history]')) th.hidden = !baseline;
       scope.value = "all";
       show();
     } catch (e) {
@@ -224,12 +304,13 @@ if (typeof document !== "undefined") {
   };
   $("export").onclick = () => {
     if (!selection?.length) return;
-    const body = csv([["编号", "判断", "依据", "建议处理"], ...selection]);
+    const titles = Array.from(document.querySelectorAll('thead th:not([hidden])'), item => item.textContent);
+    const body = csv([titles, ...selection]);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
       new Blob([body], { type: "text/csv;charset=utf-8" }),
     );
-    a.download = "handover.csv";
+    a.download = baseline ? "handover-review.csv" : "handover.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   };
