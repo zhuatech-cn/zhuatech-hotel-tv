@@ -14,6 +14,8 @@ This repository is intended for learning, technical evaluation, and non-commerci
 
 Open `/handover.html` and load the example to inspect the field contract. The self-contained browser utility accepts a UTF-8 JSON array (1 MiB, 500 rows), filters exceptions and exports CSV. No API, persistence or operational side effects. Use authorized, de-identified input. Test with `node --test test/handover.test.mjs`.
 
+**Evidence CSV.** Response and snapshot clocks, remaining SLA time and overdue minutes. Only current rows are used; for pairs, matching either end selects the whole pair once.
+
 **Recheck after changes:** Run the first batch, select **设为基线** and check a revised batch with the same scope. Filter by record ID, transition and current exceptions. Missing rows remain unverified and are never counted as recovered. CSV contains only the filtered rows. The baseline stays in memory until removed, both batches are cleared or the page is left.
 
 ## Product Scope

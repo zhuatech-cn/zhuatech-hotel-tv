@@ -50,8 +50,10 @@
             <option value="all">全部记录</option>
             <option value="risk">仅需关注</option></select
           ><button id="export">导出当前 CSV</button>
+          <button id="details-csv" disabled>导出客需时效明细 CSV</button>
         </div>
         <p id="summary" role="status"></p>
+        <p class="evidence-note">客需单的首次响应或快照口径、剩余时限和超时分钟。待响应与已响应分别标明。仅按本期筛选导出，不含缺失行。</p>
         <p id="empty" hidden>没有匹配的记录，请调整筛选条件。</p>
         <article>
           <table>
