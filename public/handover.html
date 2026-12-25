@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>客需工单响应时限核查 · 知华科技</title>
+    <link rel="stylesheet" href="./handover.css" />
+    <script type="module" src="./handover.mjs"></script>
+  </head>
+  <body>
+    <header><a href="/console">返回工作台</a>知华科技 / 交接复核</header>
+    <main>
+      <h1>客需工单响应时限核查</h1>
+      <p>
+        导入客需记录，按同一业务时区核对首次响应和超时分钟。未响应填空值，核对时点取快照时间。
+      </p>
+      <section>
+        <div>
+          <h2>业务批次</h2>
+          <button id="example">载入示例</button
+          ><label
+            >导入 JSON <input id="file" type="file" accept=".json"
+          /></label>
+        </div>
+        <label for="batch"
+          >输入 JSON 数组 · 仅在此浏览器处理，不上传或保存。请使用脱敏数据，最多
+          500 行、1 MiB。</label
+        >
+        <textarea
+          id="batch"
+          spellcheck="false"
+          placeholder="载入示例查看字段，或粘贴企业数据"
+        ></textarea>
+        <div>
+          <button class="primary" id="check">执行核对</button
+          ><button id="clear">清空</button
+          ><span role="alert" id="feedback"></span>
+        </div>
+      </section>
+      <section id="output" hidden>
+        <div>
+          <h2>交接明细</h2>
+          <select id="scope" aria-label="筛选">
+            <option value="all">全部记录</option>
+            <option value="risk">仅需关注</option></select
+          ><button id="export">导出当前 CSV</button>
+        </div>
+        <p id="summary" role="status"></p>
+        <article>
+          <table>
+            <thead>
+              <tr>
+                <th>编号</th>
+                <th>判断</th>
+                <th>依据</th>
+                <th>建议处理</th>
+              </tr>
+            </thead>
+            <tbody id="results"></tbody>
+          </table>
+        </article>
+      </section>
+      <footer>
+        上海如静知华信息科技有限公司 ·
+        <a href="https://www.zhuatech.cn/" rel="noreferrer">知华科技</a>
+      </footer>
+    </main>
+  </body>
+</html>

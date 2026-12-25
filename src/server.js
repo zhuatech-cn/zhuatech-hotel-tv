@@ -21,13 +21,13 @@ persist();
 
 const send = (res, code, body, type = 'application/json; charset=utf-8') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(type.startsWith('application/json') ? JSON.stringify(body) : body); };
 const parse = async (req) => { const chunks = []; for await (const c of req) { chunks.push(c); if (chunks.reduce((n, x) => n + x.length, 0) > 1_048_576) throw new Error('请求体超过1MB'); } return chunks.length ? JSON.parse(Buffer.concat(chunks)) : {}; };
-const pages = { '/': 'console.html', '/console': 'console.html', '/tv': 'tv.html', '/styles.css': 'styles.css' };
+const pages = { '/': 'console.html', '/console': 'console.html', '/tv': 'tv.html', '/handover.mjs': 'handover.mjs', '/handover.html': 'handover.html', '/handover.css': 'handover.css', '/styles.css': 'styles.css' };
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   try {
     if (url.pathname === '/favicon.ico') return send(res, 204, '');
-    if (pages[url.pathname]) return send(res, 200, fs.readFileSync(path.join(root, '..', 'public', pages[url.pathname]), 'utf8'), url.pathname.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8');
+    if (pages[url.pathname]) return send(res, 200, fs.readFileSync(path.join(root, '..', 'public', pages[url.pathname]), 'utf8'), url.pathname.endsWith('.mjs') ? 'text/javascript; charset=utf-8' : url.pathname.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8');
     if (url.pathname === '/health') return send(res, 200, { status: 'UP', service: 'zhuatech-hotel-tv' });
     if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'NOT_FOUND' });
     if (req.headers['x-api-key'] !== apiKey && req.headers['x-device-token'] === undefined) return send(res, 401, { error: 'UNAUTHORIZED' });

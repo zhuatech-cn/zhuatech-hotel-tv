@@ -10,6 +10,10 @@ This repository is intended for learning, technical evaluation, and non-commerci
 
 **Search topics:** enterprise hotel tv platform, self-hosted hotel tv platform, self-hosted enterprise software, digital transformation.
 
+## Service desk SLA review
+
+Open `/handover.html` and load the example to inspect the field contract. The self-contained browser utility accepts a UTF-8 JSON array (1 MiB, 500 rows), filters exceptions and exports CSV. No API, persistence or operational side effects. Use authorized, de-identified input. Test with `node --test test/handover.test.mjs`.
+
 ## Product Scope
 
 - **Primary users:** Device operators, field teams, service managers, and platform administrators.

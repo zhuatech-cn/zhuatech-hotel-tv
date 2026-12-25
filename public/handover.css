@@ -1,0 +1,125 @@
+/* 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.65 system-ui,
+    sans-serif;
+  background: #f5f7fa;
+  color: #192d44;
+}
+header {
+  background: #18283f;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 3%;
+}
+header a {
+  color: white;
+}
+main {
+  width: min(1150px, 95%);
+  margin: 26px auto;
+}
+h1 {
+  font-size: 22px;
+  margin: 0;
+}
+h2 {
+  font-size: 16px;
+  margin: 0 auto 0 0;
+}
+section {
+  background: white;
+  border: 1px solid #dce3ed;
+  padding: 18px;
+  margin: 16px 0;
+}
+section > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 5px 0 14px;
+}
+button,
+select {
+  font: inherit;
+  padding: 5px 14px;
+  border: 1px solid #bcc9da;
+  background: white;
+  color: #134983;
+  cursor: pointer;
+  border-radius: 2px;
+}
+button:hover {
+  border-color: #1a62b1;
+}
+.primary {
+  background: #185db3;
+  color: white;
+}
+input {
+  max-width: 100%;
+}
+textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 224px;
+  border: 1px solid #b8c6d8;
+  font: 14px/1.6 monospace;
+  padding: 12px;
+  margin: 10px 0;
+}
+article {
+  overflow: auto;
+  max-height: 445px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 610px;
+}
+th,
+td {
+  text-align: left;
+  border-bottom: 1px solid #e2e7ef;
+  padding: 10px;
+  overflow-wrap: anywhere;
+  max-width: 380px;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #edf2f8;
+}
+#feedback {
+  color: #923e13;
+}
+footer {
+  font-size: 13px;
+  color: #556477;
+}
+a {
+  color: #145aab;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  section {
+    padding: 12px;
+  }
+  h2 {
+    width: 100%;
+  }
+  header {
+    font-size: 12px;
+  }
+}
