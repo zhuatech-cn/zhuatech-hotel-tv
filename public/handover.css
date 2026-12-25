@@ -135,3 +135,18 @@ button:disabled {
 #output td:nth-child(3) { min-width: 220px; }
 #output [hidden] { display: none; }
 button:disabled { cursor: not-allowed; opacity: .52; }
+#amend { position:fixed;inset:0;margin:auto;width:min(1000px,96vw);max-height:94dvh;overflow:auto;background:white;color:inherit;padding:20px;border:1px solid #e1e7ee;border-radius:3px }
+#amend::backdrop { background:rgba(18,38,60,.35) }
+#amend-values { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;padding-block:14px }
+#amend-values label {display:grid;gap:4px}
+#amend-values input {width:100%;min-width:0;padding:7px 10px;border:1px solid #bac8d9;border-radius:2px}
+#amend>div {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#amend .amend-list {display:block;overflow:auto;max-height:40vh;margin:10px 0}
+#amend table {width:100%;table-layout:auto}
+#amend :is(th,td){white-space:normal;word-break:break-word;min-width:94px}
+#amend button:disabled {opacity:.55;cursor:not-allowed}
+#amend-note {color:#294c7a;background:#f0f6ff;padding:8px}
+#amend-note:empty {display:none}
+#amend label {max-width:100%;overflow-wrap:anywhere}
+#amend-ack {height:15px;width:15px;vertical-align:middle}
+#amend-id {max-width:min(300px,80vw)}

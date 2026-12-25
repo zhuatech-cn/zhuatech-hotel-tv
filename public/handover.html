@@ -50,6 +50,21 @@
             <option value="all">全部记录</option>
             <option value="risk">仅需关注</option></select
           ><button id="export">导出当前 CSV</button>
+          <button id="amend-start" type="button">修订试算</button>
+          <button id="amend-undo" disabled type="button">撤销本次修订</button>
+          <dialog id="amend" aria-labelledby="amend-label">
+            <div><h2 id="amend-label">修订试算</h2><button id="amend-stop" type="button">关闭</button></div>
+            <label>本期记录 <select id="amend-id"></select></label>
+            <div id="amend-values"></div>
+            <div><button id="amend-preview" type="button">预览影响</button><button id="amend-export" disabled type="button">导出试算 CSV</button></div>
+            <p id="amend-note" role="status"></p>
+            <div class="amend-list">
+              <table><thead id="amend-head"><tr><th>编号</th><th>来源</th><th>修订前</th><th>试算结果</th><th>原说明</th><th>新说明</th><th>处理建议</th></tr></thead>
+                <tbody id="amend-list"></tbody></table>
+            </div>
+            <div><label><input type="checkbox" id="amend-ack"> 已核对本单及联动影响</label>
+              <button id="amend-apply" disabled type="button" class="primary">应用到本期</button></div>
+          </dialog>
           <button id="details-csv" disabled>导出客需时效明细 CSV</button>
         </div>
         <p id="summary" role="status"></p>

@@ -196,6 +196,44 @@ export function evidence(records, ids) {
   return { titles, items };
 }
 
+/** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+export function trialCorrection(input,id,edits){
+  const source=reconcile(input)
+  const pos=input.findIndex(r=>normalize(r[fields[0]])===normalize(id))
+  if(pos<0)throw new Error('指定记录不存在')
+  if(!edits||typeof edits!=='object'||Array.isArray(edits)||Object.keys(edits).some(k=>!fields.slice(1).includes(k)))
+    throw new Error('不允许改编号或写入表外字段')
+  const updated=input.map(r=>({...r}))
+  const changed=[]
+  for(const name of fields.slice(1)){
+    if(!Object.hasOwn(edits,name))continue
+    const next=edits[name]
+    const previous=input[pos][name]
+    if(typeof next!=='string')throw Error('请输入文本')
+    if(next===String(previous))continue
+    if(typeof previous==='number'){
+      if(!/^(?:0|[1-9][0-9]{0,14})$/.test(next))throw Error(name+' 需要非负整数')
+      changed.push([name,previous,Number(next)])
+      updated[pos][name]=Number(next)
+      continue
+    }
+    if(next!==previous)changed.push([name,previous,next])
+    updated[pos][name]=next
+  }
+  if(!changed.length)throw Error('没有修改任何字段')
+  if(new TextEncoder().encode(JSON.stringify(updated)).length>1048576)throw Error('修订后超过 1 MiB')
+  const after=reconcile(updated)
+  const impacts=[]
+  for(let i=0;i<after.rows.length;i++){
+    const prior=source.rows[i],now=after.rows[i]
+    if(i!==pos&&prior.every((x,col)=>now[col]===x))continue
+    impacts.push([now[0],i===pos?'本单':'联动',prior[1],now[1],prior[2],now[2],now[3]])
+  }
+  return {updated,changed,impacts,prior:source.risk,current:after.risk,
+          newIssues:impacts.filter(x=>!requiresAction(x[2])&&requiresAction(x[3])).length,
+          resolved:impacts.filter(x=>requiresAction(x[2])&&!requiresAction(x[3])).length}
+}
+
 if (typeof document !== "undefined") {
   const $ = (name) => document.getElementById(name);
   const batch = $("batch"),
@@ -208,6 +246,7 @@ if (typeof document !== "undefined") {
     version = 0;
   function reset() {
     version++;
+    flushEditor();
     state = selection = checked = null;
     $('pin').disabled = true;
     $('export').disabled = $('details-csv').disabled = true;
@@ -335,7 +374,7 @@ if (typeof document !== "undefined") {
   };
   $("export").onclick = () => {
     if (!selection?.length) return;
-    const titles = Array.from(document.querySelectorAll('thead th:not([hidden])'), item => item.textContent);
+    const titles = Array.from(document.querySelectorAll('#output thead:not(#amend-head) th:not([hidden])'), item => item.textContent);
     const body = csv([titles, ...selection]);
     saveSheet(body, baseline ? "handover-review.csv" : "handover.csv");
   };
@@ -347,6 +386,111 @@ if (typeof document !== "undefined") {
     a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+const amend=$('amend'),candidate=$('amend-apply')
+  let undo=null,draft=null
+  /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+  function clearTrial(){
+    draft=null
+    candidate.disabled=true
+    $('amend-export').disabled=true
+    $('amend-ack').checked=false
+    $('amend-note').textContent=''
+    $('amend-list').replaceChildren()
+  }
+  /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+  function flushEditor(){
+    if(amend.open)amend.close()
+    clearTrial()
+    $('amend-id').replaceChildren()
+    $('amend-values').replaceChildren()
+    undo=null
+    $('amend-undo').disabled=true
+  }
+  /** 上海如静知华信息科技有限公司 · https://www.zhuatech.cn/ 商业授权或定制开发请微信添加微信号zhuatech或zhuatech2进行咨询。 */
+  function fillEditor(){
+    clearTrial()
+    const row=checked[Number($('amend-id').value)]
+    $('amend-values').replaceChildren(...fields.slice(1).map((field,i)=>{
+      const label=document.createElement('label')
+      const input=document.createElement('input')
+      input.id='trial-val-'+i
+      input.value=row[field]
+      input.autocomplete='off'
+      input.maxLength=512
+      input.oninput=clearTrial
+      label.append(field,input)
+      return label
+    }))
+  }
+  $('amend-start').onclick=()=>{
+    if(!checked)return
+    const visible=new Set(selection.filter(r=>r[4]!=='本期缺失').map(r=>normalize(r[0])))
+    const options=checked.flatMap((item,i)=>visible.has(normalize(item[fields[0]]))?[new Option(item[fields[0]],String(i))]:[])
+    if(!options.length){feedback.textContent='当前筛选没有可修订的本期记录';return}
+    $('amend-id').replaceChildren(...options)
+    $('amend-id').onchange=fillEditor
+    fillEditor()
+    amend.showModal()
+  }
+  $('amend-stop').onclick=()=>amend.close()
+  amend.onclose=()=>{
+    clearTrial()
+    $('amend-id').replaceChildren()
+    $('amend-values').replaceChildren()
+  }
+  $('amend-preview').onclick=()=>{
+    clearTrial()
+    try{
+      const row=checked[Number($('amend-id').value)]
+      const values=Object.fromEntries(fields.slice(1).map((x,i)=>[x,$('trial-val-'+i).value]))
+      const plan=trialCorrection(checked,row[fields[0]],values)
+      draft={plan,sequence:version,previous:batch.value,id:row[fields[0]]}
+      $('amend-note').textContent='需关注 '+plan.prior+' → '+plan.current+' 条　新增异常 '+plan.newIssues+' 条　恢复 '+plan.resolved+' 条　联动 '+(plan.impacts.length-1)+' 条'
+      $('amend-list').replaceChildren(...plan.impacts.map(item=>{
+        const tr=document.createElement('tr')
+        for(const field of item){
+          const td=document.createElement('td')
+          td.textContent=String(field??'')
+          tr.append(td)
+        }
+        return tr
+      }))
+      candidate.disabled=false
+      $('amend-export').disabled=false
+    }catch(e){$('amend-note').textContent=e.message}
+  }
+  $('amend-export').onclick=()=>{
+    if(!draft)return
+    saveSheet(csv([['修订单号','字段','原值','试算值'],...draft.plan.changed.map(x=>[draft.id,...x]),
+      ['影响编号','类型','原状态','试算状态','原依据','试算依据','建议'],...draft.plan.impacts]),'trial-impact.csv')
+  }
+  candidate.onclick=()=>{
+    if(!draft||candidate.disabled)return
+    if(!$('amend-ack').checked){$('amend-note').textContent='请先核对变动范围并勾选确认';return}
+    if(draft.sequence!==version||draft.previous!==batch.value){
+      flushEditor()
+      feedback.textContent='输入已更新，请重新核对。'
+      return
+    }
+    const original=batch.value,next=JSON.stringify(draft.plan.updated)
+    const id=draft.id
+    amend.close()
+    reset()
+    batch.value=next
+    $('check').click()
+    if(!checked){batch.value=original;return}
+    undo={original,next}
+    $('amend-undo').disabled=false
+    feedback.textContent='已应用修订：'+id+'。原基线不变。'
+  }
+  $('amend-undo').onclick=()=>{
+    if(!undo||batch.value!==undo.next)return
+    const source=undo.original
+    reset()
+    batch.value=source
+    $('check').click()
+    feedback.textContent='已还原上一版输入。'
   }
   window.addEventListener("pagehide", () => {
     $("clear").click();
